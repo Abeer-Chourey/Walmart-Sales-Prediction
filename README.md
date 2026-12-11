@@ -1,11 +1,11 @@
-# 🏪 Walmart Sales Prediction System - Complete End-to-End ML Pipeline
+#  Walmart Sales Prediction System - Complete End-to-End ML Pipeline
 
 ## 📝 1. Project Overview & Objective
 This project implements a comprehensive machine learning pipeline to predict weekly sales across 45 Walmart stores. The goal is to forecast sales using historical data while accounting for external factors like holidays, temperature, fuel prices, and regional economic indicators. The project involves extensive exploratory data analysis (EDA), advanced feature engineering, and the training and comparison of 11 different machine learning algorithms, culminating in an interactive Streamlit dashboard.
 
 ---
 
-## 🛠️ 2. What is Used? (Tech Stack & Technologies)
+##  2. What is Used? (Tech Stack & Technologies)
 - **Language:** Python 3
 - **Data Manipulation:** Pandas, NumPy
 - **Machine Learning Models:** Scikit-Learn (Linear Models, Decision Trees, Random Forest, SVR, KNN), XGBoost, LightGBM, CatBoost
@@ -15,7 +15,7 @@ This project implements a comprehensive machine learning pipeline to predict wee
 
 ---
 
-## 📊 3. The Dataset
+##  3. The Dataset
 The project utilizes historical Walmart sales data sourced competitively from Kaggle. It consists of three primary datasets merged together:
 1. **`train.csv` (421,570 rows):** The primary historical sales data containing Store, Department, Date, Weekly Sales, and an `IsHoliday` flag.
 2. **`features.csv` (8,190 rows):** Store-specific regional and economic features up to the given date (Temperature, Fuel_Price, CPI, Unemployment, MarkDowns 1-5).
@@ -25,7 +25,7 @@ The project utilizes historical Walmart sales data sourced competitively from Ka
 
 ---
 
-## 🔧 4. Step-by-Step Implementation
+##  4. Step-by-Step Implementation
 
 ### A. Data Loading & Merging
 The three independent datasets are merged using inner joins on `Store` and `Date` alongside `Store` respectively, ensuring all historical weekly sales map accurately to their exact regional economic indicators and structural store sizes.
@@ -53,7 +53,7 @@ Robust predictive features proved absolutely essential in moving standard models
 
 ---
 
-## 🏆 5. Model Evaluation & Results
+##  5. Model Evaluation & Results
 
 We initially trained 11 baseline models on the fully engineered dataset. Below are the definitive performance capabilities metrics (before targeted hyperparameter tuning):
 
@@ -86,7 +86,7 @@ By driving down the average absolute error to ~$1.1k on variable weekly store/de
 
 ---
 
-## 💻 7. Interactive Streamlit Dashboard
+## 7. Interactive Streamlit Dashboard
 Alongside the data pipeline architecture, an interactive Streamlit application (`streamlit_app.py`) serves as the clean, visual presentation layer. It features:
 - **Project Structure & EDA:** Live, interactive Seaborn charts representing deep dataset insights.
 - **Model Comparisons:** Highly visual bar distributions outlining the R² and error metrics comparing the 11 pipeline algorithms dynamically.
@@ -94,7 +94,7 @@ Alongside the data pipeline architecture, an interactive Streamlit application (
 
 ---
 
-## 🚀 8. Quick Start / How to Run Locally
+##  8. Quick Start / How to Run Locally
 
 ### Step 1: Virtual Server & Configuration
 Ensure you are running inside a Python virtual environment (e.g. `venv` or `conda`). Enter the project directory (`d:\PA_Project`) and map your libraries:
