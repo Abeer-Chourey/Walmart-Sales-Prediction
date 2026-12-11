@@ -1,0 +1,4 @@
+Model,Best CV R2,Test R2,Test MAE,subsample,reg_lambda,reg_alpha,n_estimators,min_child_weight,max_depth,learning_rate,colsample_bytree,min_samples_split,min_child_samples
+XGBoost,0.9813114608813973,0.9856700328470694,1187.5013232038361,0.9,1.0,0.0,500,5.0,12,0.1,0.7,,
+Gradient Boosting,0.9708398113010706,0.978670247237146,1358.788950095894,1.0,,,200,,10,0.15,,10.0,
+LightGBM,0.9784217384536187,0.9788659675879336,1568.6079615018177,0.9,0.01,0.0,500,,8,0.1,0.9,,10.0

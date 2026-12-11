@@ -1,0 +1,548 @@
+PS D:\PA_Project> python -u "d:\PA_Project\main\\m\\main.py"
+
+==============================================================
+    WALMART SALES PREDICTION SYSTEM
+    Complete ML Pipeline
+==============================================================
+
+
+======================================================================
+  1. DATA LOADING & MERGING
+======================================================================
+
+  -- Raw Files ------------------------------------------
+
+  [INFO] train.csv:
+     Shape: 421,570 rows x 5 columns
+     Memory: 38.8 MB
+     Missing values: None
+
+  [INFO] features.csv:
+     Shape: 8,190 rows x 12 columns
+     Memory: 1.2 MB
+     Missing values:
+       - MarkDown1: 4,158 (50.8%)
+       - MarkDown2: 5,269 (64.3%)
+       - MarkDown3: 4,577 (55.9%)
+       - MarkDown4: 4,726 (57.7%)
+       - MarkDown5: 4,140 (50.5%)
+       - CPI: 585 (7.1%)
+       - Unemployment: 585 (7.1%)
+
+  [INFO] stores.csv:
+     Shape: 45 rows x 3 columns
+     Memory: 0.0 MB
+     Missing values: None
+
+  -- Merged Dataset ------------------------------------
+
+  [INFO] merged:
+     Shape: 421,570 rows x 16 columns
+     Memory: 72.1 MB
+     Missing values:
+       - MarkDown1: 270,889 (64.3%)
+       - MarkDown2: 310,322 (73.6%)
+       - MarkDown3: 284,479 (67.5%)
+       - MarkDown4: 286,603 (68.0%)
+       - MarkDown5: 270,138 (64.1%)
+
+  -- Column Types --------------------------------------
+     Store                int64                 45 unique
+     Dept                 int64                 81 unique
+     Date                 datetime64[ns]       143 unique
+     Weekly_Sales         float64           359464 unique
+     IsHoliday            bool                   2 unique
+     Temperature          float64             3528 unique
+     Fuel_Price           float64              892 unique
+     MarkDown1            float64             2277 unique
+     MarkDown2            float64             1499 unique
+     MarkDown3            float64             1662 unique
+     MarkDown4            float64             1944 unique
+     MarkDown5            float64             2293 unique
+     CPI                  float64             2145 unique
+     Unemployment         float64              349 unique
+     Type                 object                 3 unique
+     Size                 int64                 40 unique
+
+  -- Target Variable (Weekly_Sales) --------------------
+     Mean:   $   15,981.26
+     Median: $    7,612.03
+     Std:    $   22,711.18
+     Min:    $   -4,988.94
+     Max:    $  693,099.36
+     [!] Negative sales entries: 1,285
+  [TIME] load_and_merge_data completed in 0.6s     
+
+======================================================================
+  2. EXPLORATORY DATA ANALYSIS
+======================================================================
+
+  -- Sales Distribution --------------------------------
+     [PLOT] Saved -> 01_sales_distribution.png
+
+  -- Sales by Store ------------------------------------
+     [PLOT] Saved -> 02_sales_by_store.png
+
+  -- Sales by Department --------------------------------
+     [PLOT] Saved -> 03_sales_by_department.png
+
+  -- Sales Trend Over Time ------------------------------
+     [PLOT] Saved -> 04_sales_over_time.png
+
+  -- Monthly Sales Pattern ------------------------------
+     [PLOT] Saved -> 05_monthly_sales.png
+
+  -- Holiday vs Non-Holiday Sales ----------------------
+     [PLOT] Saved -> 06_holiday_vs_nonholiday.png
+
+  -- Sales by Store Type --------------------------------
+     [PLOT] Saved -> 07_sales_by_store_type.png
+
+  -- Correlation Heatmap --------------------------------
+     [PLOT] Saved -> 08_correlation_heatmap.png
+
+  -- Sales vs Economic Indicators ----------------------
+     [PLOT] Saved -> 09_sales_vs_indicators.png
+
+  -- Outlier Detection ----------------------------------
+     [PLOT] Saved -> 10_outlier_detection.png
+
+  -- MarkDown Effects ----------------------------------
+     [PLOT] Saved -> 11_markdown_effects.png
+
+  -- Yearly Sales Comparison ----------------------------
+     [PLOT] Saved -> 12_yearly_comparison.png
+
+  [OK] All EDA plots saved to d:\PA_Project\outputs\plots
+  [TIME] run_eda completed in 5.1s
+
+======================================================================
+  3. DATA PREPROCESSING
+======================================================================
+
+  -- Handling Missing Values ----------------------------
+     MarkDown1: filled 270,889 NaN -> 0
+     MarkDown2: filled 310,322 NaN -> 0
+     MarkDown3: filled 284,479 NaN -> 0
+     MarkDown4: filled 286,603 NaN -> 0
+     MarkDown5: filled 270,138 NaN -> 0
+
+  -- Date Feature Extraction ----------------------------
+     Extracted: Year, Month, Week, DayOfYear
+     Date range: 2010-02-05 -> 2012-10-26
+     Years: [np.int32(2010), np.int32(2011), np.int32(2012)]
+
+  -- Encoding Categorical Variables --------------------
+     Type -> Type_Encoded: {'A': 0, 'B': 1, 'C': 2}
+
+  -- Boolean Conversion --------------------------------
+     IsHoliday -> int (0/1)
+     Dropped: ['Date', 'Type']
+
+  [OK] Preprocessing complete. Shape: (421570, 19) 
+     Remaining NaN: 0
+  [TIME] preprocess_data completed in 0.1s
+
+======================================================================
+  4. FEATURE ENGINEERING
+======================================================================
+
+  -- Holiday Indicators --------------------------------
+     Is_SuperBowl: 17,824 rows flagged (weeks [6, 7])
+     Is_LaborDay: 17,703 rows flagged (weeks [36, 37])
+     Is_Thanksgiving: 11,902 rows flagged (weeks [47, 48])
+     Is_Christmas: 11,929 rows flagged (weeks [51, 52, 53])
+
+  -- Seasonal Features ----------------------------------
+     IsWinter: 88,873 rows
+     IsSpring: 115,097 rows
+     IsSummer: 117,286 rows
+     IsFall: 100,314 rows
+
+  -- Lag Features (per Store-Dept group) ----------------
+     Sales_Lag_1: created (3,331 NaN from start of groups)
+     Sales_Lag_2: created (6,625 NaN from start of groups)
+     Sales_Lag_4: created (13,134 NaN from start of groups)
+
+  -- Rolling Averages ----------------------------------
+     Sales_Rolling_4: 4-week rolling mean (3,331 NaN)
+     Sales_Rolling_8: 8-week rolling mean (3,331 NaN)
+
+  -- Store-Level Aggregates ----------------------------
+     Store_Avg_Sales: per-store average Weekly_Sales
+     Dept_Avg_Sales: per-dept average Weekly_Sales 
+
+  -- Interaction Features ------------------------------
+     Size_x_Type: Store Size x Type encoding       
+     Holiday_x_Dept: IsHoliday x Department        
+
+  -- Cleaning Up ----------------------------------------
+     Dropped 13,134 rows with NaN (from lag features)
+     Remaining: 408,436 rows
+
+  -- Feature Selection ----------------------------------
+     Dropped highly correlated (>0.95): ['Month', 'Sales_Lag_1', 'Sales_Lag_4', 'Week', 'Sales_Lag_2', 'Sales_Rolling_4']
+
+  [OK] Feature engineering complete.
+     New features added: 17
+     Features removed: 6
+     Final shape: (408436, 30)
+     Final columns: ['Store', 'Dept', 'Weekly_Sales', 'IsHoliday', 'Temperature', 'Fuel_Price', 'MarkDown1', 'MarkDown2', 'MarkDown3', 'MarkDown4', 'MarkDown5', 'CPI', 'Unemployment', 'Size', 'Year', 'DayOfYear', 'Type_Encoded', 'Is_SuperBowl', 'Is_LaborDay', 'Is_Thanksgiving', 'Is_Christmas', 'IsWinter', 'IsSpring', 'IsSummer', 'IsFall', 'Sales_Rolling_8', 'Store_Avg_Sales', 'Dept_Avg_Sales', 'Size_x_Type', 'Holiday_x_Dept']
+  [TIME] engineer_features completed in 2.4s       
+
+======================================================================
+  TRAIN-TEST SPLIT
+======================================================================
+
+  -- Train-Test Split ----------------------------------
+     Training set: 326,748 samples
+     Test set:     81,688 samples
+     Features:     29
+
+  -- Feature Scaling (StandardScaler) ------------------
+     Scaled 29 features
+
+======================================================================
+  5. MODEL TRAINING
+===============================================================
+
+  -- [2/12] Ridge Regression ----------------------------      
+     [OK] Trained in 0.1s
+
+  -- [3/12] Lasso Regression ----------------------------      
+
+  -- [2/12] Ridge Regression ----------------------------      
+     [OK] Trained in 0.1s
+
+
+  -- [2/12] Ridge Regression ----------------------------      
+     [OK] Trained in 0.1s
+
+  -- [2/12] Ridge Regression ----------------------------      
+
+
+
+
+
+  -- [2/12] Ridge Regression ----------------------------      
+  -- [2/12] Ridge Regression ----------------------------      
+     [OK] Trained in 0.1s
+     [OK] Trained in 0.1s
+
+  -- [3/12] Lasso Regression ----------------------------      
+     [OK] Trained in 14.2s
+
+  -- [4/12] Decision Tree ------------------------------       
+     [OK] Trained in 5.3s
+
+  -- [5/12] Random Forest ------------------------------       
+     [OK] Trained in 130.4s
+
+  -- [3/12] Lasso Regression ----------------------------      
+     [OK] Trained in 14.2s
+
+  -- [4/12] Decision Tree ------------------------------       
+     [OK] Trained in 5.3s
+
+  -- [5/12] Random Forest ------------------------------       
+     [OK] Trained in 130.4s
+
+     [OK] Trained in 14.2s
+
+  -- [4/12] Decision Tree ------------------------------       
+     [OK] Trained in 5.3s
+
+  -- [5/12] Random Forest ------------------------------       
+     [OK] Trained in 130.4s
+
+  -- [4/12] Decision Tree ------------------------------       
+     [OK] Trained in 5.3s
+
+  -- [5/12] Random Forest ------------------------------       
+     [OK] Trained in 130.4s
+
+  -- [5/12] Random Forest ------------------------------       
+     [OK] Trained in 130.4s
+
+     [OK] Trained in 130.4s
+
+
+  -- [6/12] Extra Trees --------------------------------       
+  -- [6/12] Extra Trees --------------------------------       
+     [OK] Trained in 58.0s
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+
+
+
+
+
+
+
+
+
+
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+
+
+
+
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+
+
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+
+  -- [7/12] Gradient Boosting --------------------------       
+
+  -- [7/12] Gradient Boosting --------------------------       
+     [OK] Trained in 467.3s
+
+  -- [8/12] KNN Regressor ------------------------------
+     [OK] Trained in 0.0s
+
+  -- [9/12] XGBoost ------------------------------------
+     [OK] Trained in 4.0s
+
+  -- [10/12] LightGBM ----------------------------------
+     [OK] Trained in 2.4s
+
+  -- [11/12] CatBoost ----------------------------------       
+     [OK] Trained in 10.6s
+
+  -- [12/12] SVR (subsample=10,000) --------------------       
+     [OK] Trained on 10,000 samples in 4.4s
+
+  [OK] All 12 models trained successfully!
+  [TIME] train_all_models completed in 11m 42.9s
+
+======================================================================
+  6. MODEL EVALUATION & COMPARISON
+======================================================================
+
+  -- Model Comparison Table ----------------------------       
+            Model       MAE         MSE       RMSE R2 Score Train R2 Train Time (s)
+          XGBoost $1,538.89  10,946,114  $3,308.49 0.978783 0.986669            4.0
+Gradient Boosting $1,532.70  11,293,613  $3,360.60 0.978110 0.987260          467.3
+         LightGBM $1,733.65  13,456,758  $3,668.35 0.973917 0.977658            2.4
+         CatBoost $1,792.71  14,378,180  $3,791.86 0.972131 0.975473           10.6
+      Extra Trees $1,697.77  15,648,747  $3,955.85 0.969668 0.985021           58.0
+    Random Forest $1,709.85  18,617,259  $4,314.77 0.963915 0.980380          130.4
+    Decision Tree $1,996.88  30,573,214  $5,529.31 0.940741 0.981578            5.3
+    KNN Regressor $2,952.22  38,183,887  $6,179.31 0.925989      nan            0.0
+Linear Regression $2,628.92  44,128,294  $6,642.91 0.914467 0.910059            0.3
+ Ridge Regression $2,628.90  44,128,306  $6,642.91 0.914467 0.910059            0.1
+ Lasso Regression $2,626.21  44,130,634  $6,643.09 0.914463 0.910058           14.2
+  SVR (subsample) $7,400.98 268,907,894 $16,398.41 0.478782      nan            4.4
+
+  -- Generating Comparison Plots ------------------------      
+     [PLOT] Saved -> 13_r2_comparison.png
+     [PLOT] Saved -> 14_rmse_comparison.png
+     [PLOT] Saved -> 15_training_time.png
+     [PLOT] Saved -> 16_actual_vs_predicted.png
+     [PLOT] Saved -> 17_residual_plots.png
+     [PLOT] Saved -> 18_bias_variance.png
+
+  [OK] All evaluation plots saved
+  [TIME] evaluate_all_models completed in 3m 5.5s
+
+  -- Cross-Validation (Top Models) ----------------------      
+     XGBoost: 5-fold CV... R2 = 0.9770 +/- 0.0017
+     Gradient Boosting: 5-fold CV... R2 = 0.9732 +/- 0.0010
+     LightGBM: 5-fold CV... R2 = 0.9725 +/- 0.0014
+     CatBoost: 5-fold CV... R2 = 0.9717 +/- 0.0012
+     Extra Trees: 5-fold CV... R2 = 0.9639 +/- 0.0021
+
+     Cross-Validation Summary:
+            Model  CV Mean R2  CV Std R2  CV Min R2  CV Max R2
+          XGBoost    0.977025   0.001652   0.974125   0.979043
+Gradient Boosting    0.973157   0.000977   0.971882   0.973962
+         LightGBM    0.972462   0.001364   0.970575   0.974719 
+         CatBoost    0.971724   0.001160   0.970597   0.973960 
+      Extra Trees    0.963920   0.002085   0.960904   0.967000 
+  [TIME] cross_validate_top_models completed in 19m 53.9s      
+
+======================================================================
+  8. HYPERPARAMETER TUNING
+======================================================================
+
+  -- Tuning: XGBoost ------------------------------------      
+     Parameter space: 20,736 combinations
+     Sampling: 20 random combinations x 3-fold CV
+     Best CV R2:   0.981311
+     Test R2:      0.985670
+     Test MAE:     $1,187.50
+     Best params:
+       - subsample: 0.9
+       - reg_lambda: 1
+       - reg_alpha: 0
+       - n_estimators: 500
+     Sampling: 20 random combinations x 3-fold CV
+     Best CV R2:   0.981311
+     Test R2:      0.985670
+     Test MAE:     $1,187.50
+     Best params:
+       - subsample: 0.9
+       - reg_lambda: 1
+       - reg_alpha: 0
+       - n_estimators: 500
+     Test R2:      0.985670
+     Test MAE:     $1,187.50
+     Best params:
+       - subsample: 0.9
+       - reg_lambda: 1
+       - reg_alpha: 0
+       - n_estimators: 500
+     Best params:
+       - subsample: 0.9
+       - reg_lambda: 1
+       - reg_alpha: 0
+       - n_estimators: 500
+       - reg_lambda: 1
+       - reg_alpha: 0
+       - n_estimators: 500
+       - n_estimators: 500
+       - min_child_weight: 5
+       - min_child_weight: 5
+       - max_depth: 12
+       - learning_rate: 0.1
+       - max_depth: 12
+       - learning_rate: 0.1
+       - colsample_bytree: 0.7
+
+  -- Tuning: Gradient Boosting --------------------------      
+       - colsample_bytree: 0.7
+
+  -- Tuning: Gradient Boosting --------------------------      
+
+  -- Tuning: Gradient Boosting --------------------------      
+     Parameter space: 432 combinations
+     Parameter space: 432 combinations
+     Sampling: 20 random combinations x 3-fold CV
+
+
+
+
+
+
+
+
+     Best CV R2:   0.970840
+     Test R2:      0.978670
+     Test MAE:     $1,358.79
+     Best params:
+       - subsample: 1.0
+       - n_estimators: 200
+       - min_samples_split: 10
+       - max_depth: 10
+       - learning_rate: 0.15
+
+  -- Tuning: LightGBM ----------------------------------
+     Parameter space: 25,920 combinations
+     Sampling: 20 random combinations x 3-fold CV
+     Best CV R2:   0.978422
+     Test R2:      0.978866
+     Test MAE:     $1,568.61
+     Best params:
+       - subsample: 0.9
+       - reg_lambda: 0.01
+       - reg_alpha: 0
+       - n_estimators: 500
+       - min_child_samples: 10
+       - max_depth: 8
+       - learning_rate: 0.1
+       - colsample_bytree: 0.9
+
+  -- Tuning Summary ------------------------------------       
+            Model Original R2 Tuned R2 Improvement
+          XGBoost    0.978783 0.985670     0.6887%
+Gradient Boosting    0.978110 0.978670     0.0560%
+         LightGBM    0.973917 0.978866     0.4949%
+  [TIME] tune_top_models completed in 112m 56.8s
+
+======================================================================
+  9. BEST MODEL & FEATURE IMPORTANCE
+======================================================================
+
+  [BEST] Best Model (after tuning): XGBoost
+     R2 Score: 0.985670
+     MAE: $1,187.50
+  [SAVE] Model saved -> d:\PA_Project\outputs\models\best_model.joblib
+  [SAVE] Model saved -> d:\PA_Project\outputs\models\scaler.joblib
+     [PLOT] Saved -> 19_feature_importance.png
+
+  -- SHAP Feature Importance ----------------------------      
+
+======================================================================
+ison.csv
+  [SAVE] CV results -> d:\PA_Project\outputs\cross_validation_results.csv
+  [SAVE] Tuning results -> d:\PA_Project\outputs\tuning_results.csv
+
+==============================================================
+          PIPELINE COMPLETE
+--------------------------------------------------------------
+  Best Model:    XGBoost
+  R2 Score:      0.985670
+  Total Time:    148m 4s
+  Outputs:       d:\PA_Project\outputs
+==============================================================
+
+  Next steps:
+    - View model comparison:  outputs/model_comparison.csv
+    - View EDA plots:         outputs/plots/
+    - Launch dashboard:       python -m streamlit run streamlit_app.py
+PS D:\PA_Project>
